@@ -21,27 +21,6 @@ class ConfigurationSection(Configuration):
         super(ConfigurationSection, self).__init__(*args, **kwargs)
         self._parent = parent
 
-    def __getitem__(self, key):
-        """Returns a config value, pulling from the `user` section as a fallback.
-        This is called when the attribute is accessed either via the get method or through [ ] index.
-        """
-        if key in self._data and self._data.get(key) is not None:
-            return self._data[key]
-
-        elif key in self._parent.user:
-            return self._parent.user[key]
-
-        return None
-
-    def __getattr__(self, key):
-        """Returns the config value from the `user` section.
-        This is called when the attribute is accessed via dot notation but does not exist.
-        """
-        if key[0] != '_' and key in self._parent['user']:
-            return self._parent['user'][key]
-
-        return None
-
     def __setattr__(self, key, value):
         """Sets dictionary value when an attribute is set.
         """
