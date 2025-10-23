@@ -54,54 +54,37 @@ class ConfigurationSection(Configuration):
 class SubparserWrapper(object):
     """Wrap subparsers so we can track what options the user passed.
     """
+
     def __init__(self, cli, submodule, subparser):
+        """TODO: Implement this function"""
         self.cli = cli
         self.submodule = submodule
-        self.subparser = subparser
-
-        for attr in dir(subparser):
-            if not hasattr(self, attr):
-                setattr(self, attr, getattr(subparser, attr))
+        self._arg_parser = subparser
 
     def completer(self, completer):
         """Add an arpcomplete completer to this subcommand.
         """
-        self.subparser.completer = completer
+        """TODO: Implement this function"""
+        return self._arg_parser.completer(completer)
 
     def add_argument(self, *args, **kwargs):
         """Add an argument for this subcommand.
 
         This also stores the default for the argument in `self.cli.default_arguments`.
         """
+        """TODO: Implement this function"""
         if kwargs.get('action') == 'store_boolean':
-            # Store boolean will call us again with the enable/disable flag arguments
             return handle_store_boolean(self, *args, **kwargs)
-
-        completer = None
-
-        if kwargs.get('completer'):
-            completer = kwargs['completer']
-            del kwargs['completer']
-
-        self.cli.acquire_lock()
-        argument_name = get_argument_name(self.cli, *args, **kwargs)
-
-        if completer:
-            self.subparser.add_argument(*args, **kwargs).completer = completer
-        else:
-            self.subparser.add_argument(*args, **kwargs)
-
-        if kwargs.get('action') == 'store_false':
-            self.cli._config_store_false.append(argument_name)
-
-        if kwargs.get('action') == 'store_true':
-            self.cli._config_store_true.append(argument_name)
-
-        if self.submodule not in self.cli.default_arguments:
-            self.cli.default_arguments[self.submodule] = {}
-
-        self.cli.default_arguments[self.submodule][argument_name] = kwargs.get('default')
-        self.cli.release_lock()
+        
+        # Get the argument name to store the default
+        argument_name = get_argument_name(self, *args, **kwargs)
+        
+        # Store the default value if provided
+        if 'default' in kwargs:
+            self.cli.default_arguments[argument_name] = kwargs['default']
+        
+        # Add the argument to the underlying subparser
+        return self._arg_parser.add_argument(*args, **kwargs)
 
 
 def get_argument_name(self, *args, **kwargs):
