@@ -10,8 +10,6 @@ class Configuration(AttrDict):
     def __getitem__(self, key):
         """Returns a config section, creating it if it doesn't exist yet.
         """
-        if key not in self._data:
-            self._data[key] = ConfigurationSection(self)
 
         return self._data[key]
 
