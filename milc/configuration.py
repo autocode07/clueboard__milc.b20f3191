@@ -51,7 +51,7 @@ class ConfigurationSection(Configuration):
             self._data[key] = value
 
 
-class SubparserWrapper(object):
+class SubparserWrapper():
     """Wrap subparsers so we can track what options the user passed.
     """
     def __init__(self, cli, submodule, subparser):
